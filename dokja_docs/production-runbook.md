@@ -29,6 +29,8 @@ in services that compile or load code only when their process starts, including
 Feeds. The explicit restart uses `SERVICES`; it does not restart PostgreSQL or
 other dependencies unless they are selected there. A restart failure prevents
 Desktop startup. `make up` starts missing services without the explicit reload.
+Both targets include `dokja-math` by default. The lite orchestrator uses
+its internal HTTP endpoint for visual study cards.
 Restarting applications clears their volatile state, including active voice
 sessions and cached readings. Image/dependency changes still require a rebuild.
 

@@ -19,7 +19,7 @@ import sys
 name = Path(sys.argv[0]).name
 with open(os.environ["DOKJA_START_TEST_LOG"], "a", encoding="utf-8") as log:
     log.write(json.dumps([name, *sys.argv[1:]]) + "\\n")
-if (name == "compose" and "restart" in sys.argv
+if (name == "compose" and "stop" in sys.argv
         and os.environ.get("DOKJA_START_TEST_FAIL_RESTART")):
     sys.exit(12)
 """
@@ -60,6 +60,15 @@ class StartupTests(unittest.TestCase):
             calls = [json.loads(line) for line in log.read_text().splitlines()]
             return result, calls, root
 
+    def test_default_up_selects_the_lite_math_renderer(self):
+        result = subprocess.run(
+            ["make", "--no-print-directory", "-n", "up", "ENV_FILE=/dev/null"],
+            cwd=REPO, capture_output=True, text=True, check=True,
+        )
+        startup = result.stdout.splitlines()[-1]
+        self.assertIn("docker-compose.lite.yml", startup)
+        self.assertIn("dokja-math", startup.split())
+
     def expected_up(self):
         prefix = [
             "compose", "--env-file", "local.env", "-f", "local stack.yml",
@@ -79,7 +88,8 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         prefix, expected = self.expected_up()
         expected += [
-            prefix + ["restart", "dokja-feeds", "dokja-discord"],
+            prefix + ["stop", "dokja-feeds", "dokja-discord"],
+            prefix + ["up", "-d", "dokja-feeds", "dokja-discord"],
             [
                 "pnpm", "--dir", "dokja_interfaces/desktop", "start",
                 f"--env-file={root / 'local.env'}",
@@ -97,7 +107,7 @@ class StartupTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         prefix, expected = self.expected_up()
         self.assertEqual(
-            calls, expected + [prefix + ["restart", "dokja-feeds", "dokja-discord"]]
+            calls, expected + [prefix + ["stop", "dokja-feeds", "dokja-discord"]]
         )
 
 
