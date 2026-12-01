@@ -111,3 +111,47 @@ func TestMathFallbackReportsMissingRendererAndInvalidPNG(t *testing.T) {
 		}
 	}
 }
+
+type studyGenerator struct {
+	fakeChatGenerator
+	card chat.StudyCard
+	data []byte
+}
+
+func (g *studyGenerator) RenderStudyCard(_ context.Context, card chat.StudyCard) ([]byte, error) {
+	g.card = card
+	return g.data, nil
+}
+
+func TestWhatsAppStudyCardDeliveryAndFallback(t *testing.T) {
+	block := "```study-card\nCounting\nDoes order matter?\nPermutation | Arrange all | n!\nCombination | Pick a group\nCheck whether items repeat.\n```"
+	var picture bytes.Buffer
+	if err := png.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 1080, 900))); err != nil {
+		t.Fatal(err)
+	}
+	for _, valid := range []bool{true, false} {
+		g := &studyGenerator{fakeChatGenerator: fakeChatGenerator{result: map[string]any{"reply": block}}}
+		if valid {
+			g.data = picture.Bytes()
+		}
+		event := chatEvent("Send a visual summary of counting")
+		event.Source = core.SourceWhatsApp
+		result, err := NewChatDomainHandler(g).Handle(t.Context(), event, chatStep)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(g.card.Options) != 2 || g.card.Options[0].Latex != "n!" {
+			t.Fatal("lost study options")
+		}
+		if result["reply"] != "Counting\n\nDoes order matter?\n\nPermutation — Arrange all (n!)\n\nCombination — Pick a group\n\nCheck whether items repeat.\n" {
+			t.Errorf("unexpected caption: %q", result["reply"])
+		}
+		images, _ := result["attachments"].([]chat.Attachment)
+		if valid && (len(images) != 1 || images[0].Filename != "study-card.png" || images[0].DataB64 == "") {
+			t.Fatal("missing study image")
+		}
+		if !valid && (len(images) != 0 || result["notice"] != "chat.math_render_failed") {
+			t.Fatal("missing fallback")
+		}
+	}
+}

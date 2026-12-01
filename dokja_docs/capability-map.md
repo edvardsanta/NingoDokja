@@ -886,3 +886,11 @@ now belong to Communications. The orchestrator runs inbound authorization before
 the existing chat or command workflow; gateways keep protocol filtering. The
 [migration record](communication-boundaries.md) covers the coordinated bridge
 contract change and remaining relocation work.
+
+### Visual math in WhatsApp chat
+
+WhatsApp chat accepts formula PNGs and visual study summaries. The Chat domain
+interprets the model's study-card block as a title, question, two to four
+alternatives and a takeaway. The orchestrator asks the configured math service
+to lay out the card, then passes its PNG and readable caption through the
+existing chat attachment bridge. A rendering failure preserves the caption.

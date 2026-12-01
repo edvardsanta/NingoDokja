@@ -4,9 +4,12 @@ import logging
 import time
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from math_render import MathRenderError, render_math_b64
+
+from study_card import StudyCard, render_study_card
 
 logger = logging.getLogger("dokja_math.http")
 
@@ -41,5 +44,12 @@ def create_app() -> FastAPI:
             int((time.monotonic() - started) * 1000),
         )
         return MathRenderResponse(data_b64=data_b64)
+
+    @app.post("/math/study-card", response_class=Response)
+    def study_card(request: StudyCard) -> Response:
+        try:
+            return Response(render_study_card(request), media_type="image/png")
+        except MathRenderError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
 
     return app
