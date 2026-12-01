@@ -6,3 +6,7 @@ allowBuilds:
   baileys: false
   esbuild: true
   protobufjs: false
+
+# This pinned release restores device pairing after the previous client received 405.
+minimumReleaseAgeExclude:
+  - baileys@7.0.0
