@@ -133,6 +133,10 @@
       {
         "id": "conversation.manage",
         "usage": "Só na conversa consigo mesmo da conta vinculada (\"mensagem para si mesmo\"), o dono envia /nova, /conversas, /abrir N, /renomear título, /apagar N (depois /sim para confirmar) ou /ajuda. Contatos e grupos não têm comandos: escrevem texto simples."
+      },
+      {
+        "id": "math.study_card",
+        "usage": "Peça um resumo visual de matemática ou uma fórmula em imagem."
       }
     ],
     "chat": [
@@ -264,6 +268,13 @@
         "No máximo uma leitura adiada por canal; a promessa expira em dez minutos, e um reinício esquece toda promessa pendente.",
         "Só a aplicação faz a promessa e reporta o assentamento; o modelo não deve inventar nenhum dos dois.",
         "Disponível só no Discord, onde a entrega proativa existe."
+      ]
+    },
+    "math.study_card": {
+      "description": "Gerar um PNG quando pedirem um infográfico de estudo.",
+      "limits": [
+        "Para um resumo visual, emita um bloco delimitado por três crases com a etiqueta study-card. Linhas em ordem: título, pergunta central, 2 a 4 linhas de Título | explicação legível com exemplo | LaTeX opcional, depois uma dica final. Omita o último separador quando não houver fórmula. Use campos curtos e o idioma do usuário.",
+        "Para uma fórmula em imagem, emita um bloco math entre três crases com as linhas latex: EXPRESSÃO e text: FÓRMULA LEGÍVEL."
       ]
     }
   }

@@ -33,3 +33,16 @@ base64.
 pip install pytest httpx
 python -m pytest tests/ -v
 ```
+
+## Visual study summaries
+
+WhatsApp chat can answer a request such as “Ningo, faz um resumo visual de
+análise combinatória com fórmulas e exemplos” with a study card. The chat
+domain recognizes one fenced `study-card` block from the model and keeps a
+readable caption. When the math service is unavailable the caption still
+contains the explanations and formulas.
+
+`POST /math/study-card` accepts a JSON object with `title`, `question`,
+two to four `options` (each with `heading`, `body` and optional `latex`),
+and `takeaway`. The result is a 1080-pixel-wide PNG of at most 256 KiB.
+The orchestrator uses its existing `DOKJA_MATH_ENDPOINT` setting.

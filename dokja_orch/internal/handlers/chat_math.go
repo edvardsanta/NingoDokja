@@ -24,7 +24,11 @@ type mathPresentation struct {
 
 func (h *ChatDomainHandler) presentMath(ctx context.Context, event core.Event, reply string) mathPresentation {
 	presentation := mathPresentation{text: reply}
-	if event.Source != core.SourceDiscord {
+	if event.Source == core.SourceWhatsApp {
+		if text, card := chat.PlanStudyCard(reply); card != nil {
+			return h.presentStudyCard(ctx, text, *card)
+		}
+	} else if event.Source != core.SourceDiscord {
 		return presentation
 	}
 	plan := chat.PlanMath(reply)
@@ -58,4 +62,29 @@ func (h *ChatDomainHandler) presentMath(ctx context.Context, event core.Event, r
 	presentation.attachments = attachments
 	presentation.failed = len(attachments) < len(plan.Images)
 	return presentation
+}
+
+type studyCardRenderer interface {
+	RenderStudyCard(context.Context, chat.StudyCard) ([]byte, error)
+}
+
+func (h *ChatDomainHandler) presentStudyCard(ctx context.Context, text string, card chat.StudyCard) mathPresentation {
+	fallback := mathPresentation{text: text, failed: true}
+	renderer, ok := h.generator.(studyCardRenderer)
+	if !ok {
+		return fallback
+	}
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	data, err := renderer.RenderStudyCard(ctx, card)
+	if err != nil || len(data) > chat.MaxImageBytes {
+		return fallback
+	}
+	config, err := png.DecodeConfig(bytes.NewReader(data))
+	if err != nil || config.Width != 1080 || config.Height < 1 || config.Height > 2400 {
+		return fallback
+	}
+	return mathPresentation{text: text, attachments: []chat.Attachment{{
+		Filename: "study-card.png", ContentType: "image/png", DataB64: base64.StdEncoding.EncodeToString(data),
+	}}}
 }

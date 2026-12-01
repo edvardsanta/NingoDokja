@@ -1,4 +1,6 @@
 import base64
+import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -58,3 +60,16 @@ def test_render_math_bounds():
         render_math("x" * 1025)
     with pytest.raises(MathRenderError):
         render_math("https://example.com/page")
+
+
+def test_study_card_renders_combinatorics_and_rejects_overflow(client):
+    example = Path(__file__).resolve().parents[1] / "examples" / "combinatorics.json"
+    card = json.loads(example.read_text(encoding="utf-8"))
+    response = client.post("/math/study-card", json=card)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    width, height = png_size(response.content)
+    assert width == 1080 and 800 <= height <= 2400
+    assert len(response.content) <= 256 << 10
+    card["options"][0]["body"] = "W" * 150
+    assert client.post("/math/study-card", json=card).status_code == 422

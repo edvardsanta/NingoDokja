@@ -11,6 +11,7 @@ import base64
 import io
 import logging
 import re
+from threading import Lock
 
 import matplotlib
 
@@ -33,6 +34,9 @@ class MathRenderError(ValueError):
     """The expression is not renderable math."""
 
 
+_RENDER_LOCK = Lock()
+
+
 def render_math(expression: str) -> bytes:
     """Render one bounded LaTeX expression to PNG bytes, or raise MathRenderError."""
     if not expression or len(expression) > MAX_EXPRESSION_CHARS:
@@ -40,6 +44,12 @@ def render_math(expression: str) -> bytes:
     if _FORBIDDEN.search(expression) or _WEB_URL.search(expression):
         raise MathRenderError("expression carries non-math content")
 
+    # Mathtext and pyplot share caches across concurrent HTTP requests.
+    with _RENDER_LOCK:
+        return _draw_expression(expression)
+
+
+def _draw_expression(expression: str) -> bytes:
     figure = matplotlib.pyplot.figure(figsize=(0.01, 0.01), dpi=DPI)
     try:
         # A tiny invisible figure: mathtext measures and draws only the text.

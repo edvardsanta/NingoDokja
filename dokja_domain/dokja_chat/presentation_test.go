@@ -44,3 +44,12 @@ func TestMathPlanRequiresFallbackAndBoundsExpressions(t *testing.T) {
 		t.Fatal("oversized expression did not fall back to text")
 	}
 }
+
+func TestStudyCardLeavesIncompleteAndUnrelatedBlocksIntact(t *testing.T) {
+	for _, reply := range []string{"plain reply", "```latex\nx\n```", "```study-card\nTitle\nQuestion\nOne | example\nSummary\n```", "```study-card\nTitle\nQuestion\nOne | example\nMalformed\nSummary\n```"} {
+		text, card := PlanStudyCard(reply)
+		if text != reply || card != nil {
+			t.Fatal("altered text without a complete study card")
+		}
+	}
+}

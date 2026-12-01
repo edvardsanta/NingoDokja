@@ -133,6 +133,10 @@
       {
         "id": "conversation.manage",
         "usage": "Only in the linked account's self-chat (\"message yourself\"), the owner sends /new (/nova), /conversations (/conversas), /open N (/abrir N), /rename title (/renomear título), /delete N (/apagar N, then /yes or /sim to confirm) or /help (/ajuda). Contacts and groups have no commands: they write plain text."
+      },
+      {
+        "id": "math.study_card",
+        "usage": "Ask for a visual math summary or a formula image."
       }
     ],
     "chat": [
@@ -264,6 +268,13 @@
         "At most one deferred reading per channel; the promise expires after ten minutes, and a restart forgets every pending promise.",
         "Only the application makes the promise and reports the settlement; the model must not invent either.",
         "Available on Discord only, where proactive delivery exists."
+      ]
+    },
+    "math.study_card": {
+      "description": "Generate a PNG for a requested study infographic.",
+      "limits": [
+        "For a requested visual summary, emit one fenced study-card block. Lines in order: title, guiding question, 2–4 lines of Heading | readable explanation and example | optional LaTeX, then a takeaway. Omit the last separator if there is no formula. Keep each field short; write in the user’s language.",
+        "For a single formula image, emit a fenced math block with lines latex: EXPRESSION and text: READABLE FORMULA."
       ]
     }
   }

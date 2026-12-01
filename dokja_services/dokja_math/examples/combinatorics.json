@@ -1,0 +1,27 @@
+{
+  "title": "Análise combinatória",
+  "question": "Como escolher a fórmula?",
+  "options": [
+    {
+      "heading": "Etapas de escolha",
+      "body": "Multiplique as opções de cada etapa. Três camisetas e duas calças dão seis pares.",
+      "latex": "3 \\times 2 = 6"
+    },
+    {
+      "heading": "Permutação",
+      "body": "Organize todos os elementos. Quatro pessoas em fila podem trocar de lugar.",
+      "latex": "4! = 24"
+    },
+    {
+      "heading": "Arranjo",
+      "body": "Escolha alguns e considere a ordem. Quem chega em primeiro muda o pódio.",
+      "latex": "A_{n,k} = \\frac{n!}{(n-k)!}"
+    },
+    {
+      "heading": "Combinação",
+      "body": "Forme um grupo. Trocar a ordem dos nomes mantém a mesma equipe.",
+      "latex": "C_{n,k} = \\frac{n!}{k!(n-k)!}"
+    }
+  ],
+  "takeaway": "Sem repetição: n é o total de elementos e k é a quantidade escolhida."
+}
