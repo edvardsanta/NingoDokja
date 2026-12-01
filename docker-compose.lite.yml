@@ -15,6 +15,7 @@ services:
       VA_RESPONSE_MODE: debug
       MEME_SERVICE_ENDPOINT: ${MEME_SERVICE_ENDPOINT:-tcp://dokja-meme:5557}
       BOOK_SERVICE_ENDPOINT: http://dokja-book:8083
+      DOKJA_MATH_ENDPOINT: http://dokja-math:8096
       DOKJA_INFERENCE_SOCKET: /run/dokja-inference/chat.sock
       MEMORY_SERVICE_ENDPOINT: tcp://dokja-memory:5562
       MEME_HASHTAG_MIN_SCORE: ${MEME_HASHTAG_MIN_SCORE:-0.6}
@@ -312,6 +313,20 @@ services:
       - ./:/workspace
     ports:
       - "8081:8081"
+    networks:
+      - dokja-net
+
+  dokja-math:
+    build:
+      context: .
+      dockerfile: dokja_services/dokja_math/Dockerfile.dev
+    working_dir: /workspace
+    command: python dokja_services/dokja_math/main.py --reload
+    environment:
+      DOKJA_MATH_HOST: 0.0.0.0
+      DOKJA_MATH_PORT: 8096
+    volumes:
+      - ./:/workspace
     networks:
       - dokja-net
 
