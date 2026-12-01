@@ -8,6 +8,7 @@ import * as baileys from "baileys";
 
 import {
   adaptSocket,
+  connectSocket,
   loadAuth,
   lookupSent,
   newMessageId,
@@ -18,7 +19,7 @@ import {
 import { SentMessages } from "../runtime/sent_messages.js";
 import { disconnectReason } from "../runtime/whatsapp_runtime.js";
 
-// Baileys is a release candidate that follows WhatsApp's own changes. These tests fail when an
+// Baileys follows WhatsApp's own changes. These tests fail when an
 // upgrade changes what this interface relies on, before the bot is linked to a real account.
 
 test("the Baileys exports used by the interface exist", () => {
@@ -27,6 +28,26 @@ test("the Baileys exports used by the interface exist", () => {
   assert.equal(typeof baileys.makeCacheableSignalKeyStore, "function");
   assert.equal(typeof baileys.Browsers.ubuntu, "function");
   assert.equal(typeof baileys.generateMessageIDV2, "function");
+});
+
+test("a fresh session receives a pairing code from the live service", {
+  skip: process.env.DOKJA_TEST_LIVE_PAIRING !== "1",
+}, async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "dokja-wa-pairing-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const socket = connectSocket(await loadAuth(dir), () => {});
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("pairing timed out")), 25_000);
+      t.after(() => clearTimeout(timer));
+      socket.ev.on("connection.update", (update) => {
+        if (update.qr) resolve();
+        else if (update.connection === "close") reject(new Error("closed before pairing"));
+      });
+    });
+  } finally {
+    socket.end(undefined);
+  }
 });
 
 test("message ids have the format of the official client's", () => {

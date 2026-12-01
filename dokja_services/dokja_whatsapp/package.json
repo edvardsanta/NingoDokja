@@ -9,7 +9,7 @@
     "test": "node --import tsx --test ./tests/*.test.ts"
   },
   "dependencies": {
-    "baileys": "7.0.0-rc14",
+    "baileys": "7.0.0",
     "tsx": "^4.21.0",
     "uqr": "0.1.3"
   }
