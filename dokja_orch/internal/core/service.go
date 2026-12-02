@@ -149,6 +149,15 @@ func (s *Service) ProcessWithResult(ctx context.Context, event Event) (ProcessRe
 	))
 
 	if result, skip := s.skipped(event, route); skip {
+		// A disabled-service notice is also an outbound message. Check the gateway
+		// policy before returning one, without dispatching the disabled workflow.
+		inbound, _ := event.Context["gateway_inbound"].(bool)
+		if inbound && result.Result["silent"] != true {
+			_, err := s.dispatcher.Dispatch(ctx, event, Workflow{Steps: []WorkflowStep{{Domain: DomainCommunications, Action: "authorize-inbound"}}})
+			if err != nil {
+				result.Result["silent"] = true
+			}
+		}
 		return result, nil
 	}
 

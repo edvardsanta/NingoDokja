@@ -1,4 +1,4 @@
-import type { WhatsAppConfig } from "../config.js";
+import { numberAllowed, type WhatsAppConfig } from "../config.js";
 import {
   buildWhatsAppBridgeRequest,
   dispatchToOrchestratorResponse,
@@ -31,7 +31,7 @@ export const typingDelayMs = 1000;
 export type WhatsAppMessageConfig = Pick<
   WhatsAppConfig,
   "locale" | "orchestratorEndpoint" | "orchestratorTimeoutMs" | "selfChat" | "allowedNumbers" | "allowedGroups"
->;
+> & Partial<Pick<WhatsAppConfig, "conversations">>;
 
 export type WhatsAppMessageContext = {
   // The message text with the bot's own mention already removed.
@@ -82,6 +82,7 @@ export function createWhatsAppMessageHandler(
 ): WhatsAppMessageHandler {
   const dispatch = deps.dispatch ?? dispatchToOrchestratorResponse;
   const locale = whatsappLocale(config.locale);
+  const ningoGroup = config.conversations?.find((conversation) => conversation.alias === "ningo")?.group;
   const recent = deps.recent ?? new RecentKeys();
   const now = deps.now ?? Date.now;
   // A group the bot is not allowed in is reported once, so its id can be copied into
@@ -90,7 +91,7 @@ export function createWhatsAppMessageHandler(
 
   return async (received) => {
     const context = nameCall(received, config.allowedGroups);
-    const ignored = ignoreReason(context, now());
+    const ignored = ignoreReason(context, now(), ningoGroup);
     if (ignored) {
       // Ignored messages are most of what a personal account receives, so they are not logged
       // one by one, and a phone number never reaches the log.
@@ -105,6 +106,12 @@ export function createWhatsAppMessageHandler(
         deps.log?.(JSON.stringify({ message: "ignored", reason: "policy", conversation: context.chatId }));
       }
       return;
+    }
+    const dedicatedGroup = context.chatKind === "group" && context.chatId === ningoGroup;
+    if (context.chatKind === "group" && !dedicatedGroup && !context.mentionsBot) return;
+    if (context.chatKind === "direct") {
+      const allowed = context.isSelfChat ? config.selfChat && context.fromMe : numberAllowed(config.allowedNumbers, context.senderNumbers);
+      if (!allowed) return;
     }
     if (recent.seen(`${context.chatId}:${context.messageId}`)) {
       deps.log?.(JSON.stringify({ message: "ignored", reason: "duplicate", messageId: context.messageId }));
@@ -136,7 +143,9 @@ export function createWhatsAppMessageHandler(
         senderNumbers: context.senderNumbers,
         isSelfChat: context.isSelfChat,
         isOwnAccount: context.fromMe,
-        mentionsBot: context.mentionsBot,
+        // Group messages addressed to the dedicated bot chat use the same bridge
+        // eligibility signal as name calls and replies. The domain still verifies the group ID.
+        mentionsBot: context.mentionsBot || dedicatedGroup,
       });
       const normalize = (value: string | WhatsAppContentReply): WhatsAppContentReply =>
         typeof value === "string" ? { reply: value } : value;
@@ -220,12 +229,13 @@ export function nameCall(context: WhatsAppMessageContext, allowedGroups: readonl
 }
 
 // Returns why a message is not for the bot, or null when it is.
-function ignoreReason(context: WhatsAppMessageContext, now: number): string | null {
+function ignoreReason(context: WhatsAppMessageContext, now: number, ningoGroup?: string): string | null {
   if (context.chatKind === "other") {
     return "not-chat";
   }
   // The echo of a reply, or something the owner typed in another chat.
-  if (context.sentByBot || (context.fromMe && !context.isSelfChat && !context.calledByName)) {
+  const inNingoGroup = context.chatKind === "group" && context.chatId === ningoGroup;
+  if (context.sentByBot || (context.fromMe && !context.isSelfChat && !context.calledByName && !inNingoGroup)) {
     return "own";
   }
   if (now - context.timestampMs > maxMessageAgeMs) {

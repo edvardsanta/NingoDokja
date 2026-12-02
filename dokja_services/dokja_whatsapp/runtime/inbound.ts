@@ -80,9 +80,10 @@ export async function toMessageContext(
   const server = parseJid(chatId)?.server;
   const chatKind = server === groupServer ? "group" : server === phoneServer || server === anonymousServer ? "direct" : "other";
 
-  const ownUsers = new Set(deps.ownJids().map((jid) => parseJid(jid)?.user).filter((user): user is string => !!user));
+  const ownJids = deps.ownJids();
+  const ownUsers = new Set(ownJids.map((jid) => parseJid(jid)?.user).filter((user): user is string => !!user));
   const chatJids = [message.key.remoteJid, message.key.remoteJidAlt];
-  const isSelfChat = chatKind === "direct" && chatJids.some((jid) => ownUsers.has(parseJid(jid)?.user ?? ""));
+  const isSelfChat = message.key.fromMe === true && chatKind === "direct" && chatJids.some((jid) => ownJids.some((own) => accountJid(own) === accountJid(jid) && !!accountJid(jid)));
 
   const authorJids = chatKind === "group" ? [message.key.participant, message.key.participantAlt] : chatJids;
   const senderId = chatKind === "group" ? accountJid(message.key.participant ?? message.key.participantAlt) || chatId : chatId;
