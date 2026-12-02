@@ -1,4 +1,4 @@
-import type { WhatsAppConfig } from "../config.js";
+import { numberAllowed, type WhatsAppConfig } from "../config.js";
 import {
   buildWhatsAppBridgeRequest,
   dispatchToOrchestratorResponse,
@@ -107,6 +107,12 @@ export function createWhatsAppMessageHandler(
       }
       return;
     }
+    const dedicatedGroup = context.chatKind === "group" && context.chatId === ningoGroup;
+    if (context.chatKind === "group" && !dedicatedGroup && !context.mentionsBot) return;
+    if (context.chatKind === "direct") {
+      const allowed = context.isSelfChat ? config.selfChat && context.fromMe : numberAllowed(config.allowedNumbers, context.senderNumbers);
+      if (!allowed) return;
+    }
     if (recent.seen(`${context.chatId}:${context.messageId}`)) {
       deps.log?.(JSON.stringify({ message: "ignored", reason: "duplicate", messageId: context.messageId }));
       return;
@@ -137,7 +143,9 @@ export function createWhatsAppMessageHandler(
         senderNumbers: context.senderNumbers,
         isSelfChat: context.isSelfChat,
         isOwnAccount: context.fromMe,
-        mentionsBot: context.mentionsBot,
+        // Group messages addressed to the dedicated bot chat use the same bridge
+        // eligibility signal as name calls and replies. The domain still verifies the group ID.
+        mentionsBot: context.mentionsBot || dedicatedGroup,
       });
       const normalize = (value: string | WhatsAppContentReply): WhatsAppContentReply =>
         typeof value === "string" ? { reply: value } : value;

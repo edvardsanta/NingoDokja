@@ -116,27 +116,27 @@ test("a number the owner typed with the ninth digit still matches the account's 
   assert.equal(dispatched.length, 1);
 });
 
-test("direct sender numbers are forwarded for domain authorization", async () => {
-  const { handler, dispatched, replies, logs, context } = setup();
+test("unlisted or unknown direct numbers cause no dispatch, reply or typing", async () => {
+  const { handler, dispatched, replies, logs, typing, context } = setup();
 
   await handler(context({ senderNumbers: ["5511911111111"] }));
   await handler(context({ senderNumbers: [], messageId: "m2" }));
 
-  assert.equal(dispatched.length, 2);
-  assert.deepEqual(dispatched.map((request) => request.payload.senderNumbers), [["5511911111111"], []]);
-  assert.equal(replies.length, 2);
+  assert.deepEqual(dispatched, []);
+  assert.deepEqual(replies, []);
+  assert.deepEqual(typing, []);
   assert.ok(logs.every((line) => !line.includes("5511911111111")));
 });
 
-test("the gateway forwards direct messages even with an empty local allowlist", async () => {
+test("an empty number allowlist ignores direct messages", async () => {
   const { handler, dispatched, context } = setup({ allowedNumbers: [] });
 
   await handler(context());
 
-  assert.equal(dispatched.length, 1);
+  assert.equal(dispatched.length, 0);
 });
 
-test("self-chat identity is sent to the domain regardless of local policy", async () => {
+test("self-chat is dispatched only when enabled", async () => {
   const on = setup();
   await on.handler(on.selfChat());
   assert.equal(on.dispatched.length, 1);
@@ -144,8 +144,7 @@ test("self-chat identity is sent to the domain regardless of local policy", asyn
 
   const off = setup({ selfChat: false });
   await off.handler(off.selfChat());
-  assert.equal(off.dispatched.length, 1);
-  assert.equal(off.dispatched[0].payload.isSelfChat, true);
+  assert.equal(off.dispatched.length, 0);
 });
 
 test("the echo of the bot's own reply is not answered again", async () => {
@@ -188,11 +187,11 @@ test("group id and mention state are forwarded for authorization, and a refused 
   await handler(group({ mentionsBot: false, messageId: "m2" }));
   await handler(group({ chatId: "120363000000000009@g.us", messageId: "m3" }));
 
-  assert.equal(dispatched.length, 2);
+  assert.equal(dispatched.length, 1);
   assert.equal(dispatched[0].payload.channelId, "120363000000000001@g.us");
   assert.equal(dispatched[0].payload.userId, "5511955555555@s.whatsapp.net");
-  assert.deepEqual(dispatched.map((request) => request.payload.mentionsBot), [true, false]);
-  assert.equal(replies.length, 2);
+  assert.deepEqual(dispatched.map((request) => request.payload.mentionsBot), [true]);
+  assert.equal(replies.length, 1);
 });
 
 test("a group that is not allowed is reported once so its id can be copied, and stays silent", async () => {
@@ -332,7 +331,6 @@ test("in an allowed group any member calls Ningo by name, and only there", async
   assert.deepEqual(dispatched.map((request) => [request.payload.content, request.payload.mentionsBot]), [
     ["what would Kant say?", true],
     ["and Hegel?", true],
-    ["just talking", false],
   ]);
 });
 
@@ -350,6 +348,6 @@ test("ordinary messages in the named Ningo group keep their text and sender", as
   }
   await handler(group({ fromMe: true, sentByBot: true, messageId: "echo" }));
   assert.deepEqual(dispatched.map(({ payload }) => [payload.content, payload.isOwnAccount, payload.mentionsBot]), [
-    ["What is justice?", true, false], ["What is justice?", false, false],
+    ["What is justice?", true, true], ["What is justice?", false, true],
   ]);
 });

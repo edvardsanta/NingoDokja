@@ -102,3 +102,18 @@ func TestADeniedMusicCommandNeverReachesTheQueue(t *testing.T) {
 		t.Fatalf("denied music command ran: result=%#v calls=%d err=%v", result.Result, communications.calls, err)
 	}
 }
+
+func TestDisabledChatNoticeRequiresInboundAuthorization(t *testing.T) {
+	_, controls, _ := gatedService(t)
+	if err := controls.SetService("chat", false); err != nil {
+		t.Fatal(err)
+	}
+	for _, denied := range []bool{true, false} {
+		access := &inboundStepHandler{domain: DomainCommunications, deny: denied}
+		s := DefaultService(access).WithControls(controls)
+		result, err := s.ProcessWithResult(t.Context(), Event{Type: "message.created", Source: SourceWhatsApp, Context: map[string]any{"gateway_inbound": true}})
+		if err != nil || result.Result["skipped"] != true || result.Result["silent"] != denied || access.calls != 1 {
+			t.Fatal(result.Result, err)
+		}
+	}
+}

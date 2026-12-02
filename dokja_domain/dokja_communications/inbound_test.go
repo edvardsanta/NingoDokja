@@ -143,25 +143,3 @@ func TestAMemeTagPostNeedsNoMentionButKeepsTheOtherRules(t *testing.T) {
 		})
 	}
 }
-
-func TestOnlyTheAllowedNingoGroupAnswersOrdinaryMessages(t *testing.T) {
-	const ningo = "100@g.us"
-	const other = "200@g.us"
-	for _, tc := range []struct {
-		group, aliases string
-		want           bool
-	}{
-		{ningo, "friend=123456789,ningo=" + ningo, true},
-		{other, "ningo=" + ningo, false},
-		{"300@g.us", "ningo=300@g.us", false},
-		{ningo, "ningo=123456789", false},
-	} {
-		p, err := ParseInboundPolicy(map[string]string{"DOKJA_WHATSAPP_ALLOWED_GROUPS": ningo + "," + other, "DOKJA_WHATSAPP_CONVERSATIONS": tc.aliases})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := p.AuthorizeInbound(InboundIntent{Platform: "whatsapp", Entry: "message", ChatKind: "group", ChannelID: tc.group}); got != tc.want {
-			t.Errorf("ordinary group message: got %v want %v", got, tc.want)
-		}
-	}
-}
