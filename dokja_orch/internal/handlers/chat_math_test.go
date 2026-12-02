@@ -6,6 +6,7 @@ import (
 	"errors"
 	"image"
 	"image/png"
+	"strings"
 	"testing"
 
 	chat "read_books/dokja_domain/dokja_chat"
@@ -194,5 +195,34 @@ func TestSelfChatStudyCardReplaysAndOpensFromDesktop(t *testing.T) {
 	result, err := ask(t, reader, core.SourceDesktop, "conversation.study_card", map[string]any{"conversation_id": id, "seq": float64(1)})
 	if err != nil || result["png"] != card.DataB64 {
 		t.Fatal("desktop missed the archived PNG", err)
+	}
+}
+
+type cardGenerator struct {
+	fakeChatGenerator
+	data []byte
+}
+
+func (g *cardGenerator) RenderStudyCard(context.Context, chat.StudyCard) ([]byte, error) {
+	return g.data, nil
+}
+
+func TestStudyCardReachesDiscordAsPNG(t *testing.T) {
+	var imageData bytes.Buffer
+	if err := png.Encode(&imageData, image.NewRGBA(image.Rect(0, 0, 1080, 600))); err != nil {
+		t.Fatal(err)
+	}
+	generator := &cardGenerator{
+		fakeChatGenerator: fakeChatGenerator{result: map[string]any{"reply": "```study-card\nTitle\nQuestion\nA | first\nB | second\nTakeaway\n```\n```math\nlatex: n!\ntext: n factorial\n```\n"}},
+		data:              imageData.Bytes(),
+	}
+	result, err := NewChatDomainHandler(generator).Handle(t.Context(), chatEvent("visual summary"), chatStep)
+	if err != nil {
+		t.Fatal(err)
+	}
+	attachments, _ := result["attachments"].([]chat.Attachment)
+	reply, _ := result["reply"].(string)
+	if len(attachments) != 1 || attachments[0].Filename != "study-card.png" || strings.Contains(reply, "```") || !strings.Contains(reply, "n factorial") {
+		t.Fatalf("Discord lost the study card: %q", reply)
 	}
 }

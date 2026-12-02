@@ -78,8 +78,12 @@ func PlanStudyCard(reply string) (string, *StudyCard) {
 			option.Other = strings.TrimSpace(fields[2])
 			detail = option.Heading + " — " + card.Columns[0] + ": " + option.Body + " / " + card.Columns[1] + ": " + option.Other
 		} else if len(fields) == 3 {
-			option.Latex = strings.TrimSpace(fields[2])
-			detail += " (" + option.Latex + ")"
+			latex := strings.TrimSpace(fields[2])
+			detail += " (" + latex + ")"
+			// The renderer draws no formulas on decision branches; the caption keeps them.
+			if layout != "decision" {
+				option.Latex = latex
+			}
 		}
 		card.Options = append(card.Options, option)
 		fallback = append(fallback, detail)

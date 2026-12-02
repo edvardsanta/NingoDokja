@@ -210,7 +210,7 @@ export async function dispatchToOrchestratorResponse(
 function validatedAttachments(value: unknown): DiscordAttachment[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 3).filter((entry): entry is DiscordAttachment => {
-    if (!entry || entry.content_type !== "image/png" || !/^formula-[1-3]\.png$/.test(entry.filename)
+    if (!entry || entry.content_type !== "image/png" || !/^(formula-[1-3]|study-card)\.png$/.test(entry.filename)
       || typeof entry.data_b64 !== "string" || entry.data_b64.length > 349528
       || !/^[A-Za-z0-9+/]+={0,2}$/.test(entry.data_b64)) return false;
     const data = Buffer.from(entry.data_b64, "base64");
@@ -218,6 +218,8 @@ function validatedAttachments(value: unknown): DiscordAttachment[] {
       || data.toString("ascii", 12, 16) !== "IHDR") return false;
     const width = data.readUInt32BE(16);
     const height = data.readUInt32BE(20);
+    // A study card is one tall image; the orchestrator fixes its width.
+    if (entry.filename === "study-card.png") return width === 1080 && height > 0 && height <= 2400;
     return width > 0 && width <= 2232 && height > 0 && height <= 1032;
   });
 }

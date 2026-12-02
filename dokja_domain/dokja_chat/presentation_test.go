@@ -68,3 +68,19 @@ func TestStudyLayoutsKeepTheirMeaningInText(t *testing.T) {
 		}
 	}
 }
+
+func TestDecisionCardKeepsFormulasOnlyInTheCaption(t *testing.T) {
+	input := "```study-card decision\nTitle\nQuestion\nYes | All\nNo | Some | C(n,p)\nTakeaway\n```"
+	caption, card := PlanStudyCard(input)
+	if card == nil || card.Options[1].Latex != "" || !strings.Contains(caption, "C(n,p)") || strings.Contains(caption, "```") {
+		t.Fatalf("a formula must not cost the decision card: %q", caption)
+	}
+}
+
+func TestDiscordLearnsTheStudyCardFence(t *testing.T) {
+	for _, locale := range []string{"en", "pt"} {
+		if !strings.Contains(CapabilityContext("discord", locale), "study-card decision") {
+			t.Fatal("Discord is not told how to emit a study card", locale)
+		}
+	}
+}

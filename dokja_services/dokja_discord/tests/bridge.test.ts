@@ -143,3 +143,23 @@ test("buildBridgePayload passes rich embeds through bounded", () => {
   assert.equal(payload.payload.messageEmbeds?.length, 5);
   assert.equal(payload.payload.messageEmbeds?.[0].title, "t0");
 });
+
+test("bridge forwards a study card within the card's own dimensions", async () => {
+  const originalFetch = globalThis.fetch;
+  const card = (width: number, height: number) => {
+    const data = Buffer.alloc(24);
+    data.write("89504e470d0a1a0a", "hex");
+    data.write("IHDR", 12, "ascii");
+    data.writeUInt32BE(width, 16);
+    data.writeUInt32BE(height, 20);
+    return { filename: "study-card.png", content_type: "image/png", data_b64: data.toString("base64") };
+  };
+  const body = buildBridgePayload({ eventType: "message.created", userId: "u", channelId: "c", messageId: "m" });
+  globalThis.fetch = (async () => new Response(JSON.stringify({
+    status: "ok", reply: "summary", attachments: [card(1080, 2000), card(1080, 2401), card(2000, 600)],
+  }))) as typeof fetch;
+  try {
+    const result = await dispatchToOrchestratorResponse("http://orch", 1000, body);
+    assert.deepEqual(result.attachments, [card(1080, 2000)]);
+  } finally { globalThis.fetch = originalFetch; }
+});
