@@ -9,7 +9,7 @@ Environment variables:
 - `DOKJA_WHATSAPP_AUTH_DIR` folder of the linked-device session (required). It is a secret: it holds the keys of the account.
 - `DOKJA_WHATSAPP_SELF_CHAT` answer the account's own chat (`true` by default)
 - `DOKJA_WHATSAPP_ALLOW_FROM` phone numbers whose direct messages are answered, comma-separated
-- `DOKJA_WHATSAPP_ALLOWED_GROUPS` group ids (`<digits>@g.us`) where the bot answers when mentioned, comma-separated
+- `DOKJA_WHATSAPP_ALLOWED_GROUPS` group ids (`<digits>@g.us`) where the bot answers when mentioned, comma-separated. The group mapped to the `ningo` conversation alias also accepts ordinary messages
 - `DOKJA_ORCH_HTTP_ENDPOINT`
 - `DOKJA_GATEWAY_INGRESS_TOKEN` required gateway credential; set the same value on the orchestrator
 - `DOKJA_ORCHESTRATOR_TIMEOUT_MS`

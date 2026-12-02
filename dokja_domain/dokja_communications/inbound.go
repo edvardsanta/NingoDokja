@@ -19,6 +19,7 @@ type InboundPolicy struct {
 	WhatsAppSelfChat   bool
 	WhatsAppNumbers    []string
 	WhatsAppGroups     []string
+	WhatsAppNingoGroup string
 }
 
 type InboundIntent struct {
@@ -66,7 +67,7 @@ func (p InboundPolicy) AuthorizeInbound(r InboundIntent) bool {
 		case "direct":
 			return numberAllowed(p.WhatsAppNumbers, r.SenderNumbers)
 		case "group":
-			return contains(p.WhatsAppGroups, r.ChannelID) && r.Mentioned
+			return contains(p.WhatsAppGroups, r.ChannelID) && (r.Mentioned || r.ChannelID == p.WhatsAppNingoGroup)
 		default:
 			return false
 		}
@@ -137,6 +138,13 @@ func ParseInboundPolicy(values map[string]string) (InboundPolicy, error) {
 		WhatsAppSelfChat:   selfChat,
 		WhatsAppNumbers:    splitConfigured(values["DOKJA_WHATSAPP_ALLOW_FROM"]),
 		WhatsAppGroups:     splitConfigured(values["DOKJA_WHATSAPP_ALLOWED_GROUPS"]),
+	}
+	for _, entry := range splitConfigured(values["DOKJA_WHATSAPP_CONVERSATIONS"]) {
+		alias, target, ok := strings.Cut(entry, "=")
+		if ok && strings.TrimSpace(alias) == "ningo" && whatsappGroup.MatchString(strings.TrimSpace(target)) {
+			p.WhatsAppNingoGroup = strings.TrimSpace(target)
+			break
+		}
 	}
 	for index, number := range p.WhatsAppNumbers {
 		number = phoneFormatting.Replace(number)

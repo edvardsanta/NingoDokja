@@ -1134,6 +1134,7 @@ account can be restricted or banned, so prefer a dedicated number). See
 - The service keeps running, in a state that says what it needs, when the session was logged out
   (`logged_out`), is used by another connection (`replaced`) or was refused (`refused`). Remove the
   volume and link again, as described in the interface doc.
+- The allowed group mapped to the existing `ningo` conversation alias accepts ordinary messages from members and the linked account. Other allowed groups still require a call or reply to Ningo. Recreate the orchestrator and adapter after changing the mapping.
 - Check that it works in the `dokja-whatsapp` log (`"whatsapp":"connected"`, then
   `"message":"replied"`). Ignored messages are not logged on purpose; a group that is not allowed
   is logged once with its id and `"reason":"policy"`.

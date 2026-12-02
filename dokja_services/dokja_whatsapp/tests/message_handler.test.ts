@@ -342,3 +342,14 @@ test("the orchestrator is told when a call comes from the linked account, and on
   await handler(group({ text: "Ningo, who am I?", mentionsBot: false, messageId: "m2" }));
   assert.deepEqual(dispatched.map((request) => request.payload.isOwnAccount), [true, false]);
 });
+
+test("ordinary messages in the named Ningo group keep their text and sender", async () => {
+  const { handler, dispatched, group } = setup({ conversations: [{ alias: "ningo", group: config.allowedGroups[0] }] });
+  for (const fromMe of [true, false]) {
+    await handler(group({ fromMe, mentionsBot: false, text: "What is justice?", messageId: String(fromMe) }));
+  }
+  await handler(group({ fromMe: true, sentByBot: true, messageId: "echo" }));
+  assert.deepEqual(dispatched.map(({ payload }) => [payload.content, payload.isOwnAccount, payload.mentionsBot]), [
+    ["What is justice?", true, false], ["What is justice?", false, false],
+  ]);
+});
