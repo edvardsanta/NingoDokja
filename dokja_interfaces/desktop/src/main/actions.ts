@@ -280,6 +280,7 @@ function archivedTurn(value: unknown): ArchivedTurn | undefined {
   return {
     id: text(value.id), seq: count0(value.seq), sendId: shorten(text(value.send_id), 64), origin: turnOrigin(value.origin),
     content: shorten(text(value.content), MAX_TURN_CONTENT_CHARS), reply: shorten(text(value.reply), MAX_TURN_REPLY_CHARS),
+    ...(text(value.study_card_title) ? { studyCardTitle: shorten(text(value.study_card_title), 160) } : {}),
     state, reason: shorten(text(value.reason)), attempts: count0(value.attempts),
     provider: shorten(text(value.provider), 64), model: shorten(text(value.model), 128),
     ...(sources.length > 0 ? { sources } : {}),
@@ -1040,6 +1041,19 @@ export const ACTIONS: Record<ActionType, ActionDefinition> = {
   "conversation.profiles": { payload: noPayload, project: (result) => inDomain(result, "conversation", personProfiles) },
   "conversation.profile_stability": { payload: profileGeneratePayload, project: (result) => inDomain(result, "conversation", profileGenerated) },
   "conversation.profile_generate": { payload: profileGeneratePayload, project: (result) => inDomain(result, "conversation", profileGenerated) },
+  "conversation.study_card": {
+    payload: (raw) => {
+      const id = text(raw.conversation_id);
+      const seq = raw.seq;
+      return ARCHIVE_ID.test(id) && typeof seq === "number" && Number.isInteger(seq) && seq >= 1 && seq <= 1e9
+        ? { conversation_id: id, seq } : undefined;
+    },
+    project: (result) => inDomain(result, "conversation", (body) => {
+      const png = text(body.png);
+      if (png.length > 349528 || !png.startsWith("iVBORw0KGgo") || !/^[A-Za-z0-9+/]+={0,2}$/.test(png)) throw new Error("invalid study card");
+      return { image: "data:image/png;base64," + png };
+    }),
+  },
   "conversation.read": { payload: conversationReadPayload, project: (result) => inDomain(result, "conversation", conversationRead) },
   "runtime.set": { payload: runtimeSet, project: (result) => inDomain(result,"runtime",runtimeSnapshot) },
   "runtime.providers.configure": { payload: runtimeProviderConfigure, project: (result) => inDomain(result,"runtime",runtimeProviderSaved) },

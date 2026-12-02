@@ -359,6 +359,7 @@ export type ArchivedTurn = {
   origin: "desktop" | "cli" | "tui" | "whatsapp" | "";
   content: string;
   reply: string;
+  studyCardTitle?: string;
   state: ArchivedTurnState;
   reason: string;
   attempts: number;

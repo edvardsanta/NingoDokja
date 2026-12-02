@@ -272,6 +272,20 @@ const readOf = (n: number, ...turns: ReturnType<typeof archivedTurn>[]) => ok({ 
 describe("the kept conversations", () => {
   afterEach(() => vi.useRealTimers());
 
+  it("shows the study image from a reopened phone conversation", async () => {
+    const turn = { ...archivedTurn({ seq: 1, reply: "One division or two?" }), origin: "whatsapp", studyCardTitle: "Mitosis and meiosis" };
+    const image = "data:image/png;base64,iVBORw0KGgo=";
+    const { transport, calls } = routedTransport({
+      "conversation.list": listed(kept(3, 1)),
+      "conversation.read": readOf(3, turn),
+      "conversation.study_card": ok({ image }),
+    });
+    await renderTalk(transport);
+    expect((await screen.findByRole("img", { name: turn.studyCardTitle })).getAttribute("src")).toBe(image);
+    expect(calls.find(c => c.type === "conversation.study_card")?.payload).toEqual({ conversation_id: archiveId(3), seq: 1 });
+    screen.getByText("One division or two?");
+  });
+
   it("continues the latest general conversation when the desktop starts", async () => {
     const { transport, calls } = routedTransport({
       "conversation.list": listed(kept(9, 2, "reading"), kept(3, 1)),

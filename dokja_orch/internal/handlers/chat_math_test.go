@@ -155,3 +155,44 @@ func TestWhatsAppStudyCardDeliveryAndFallback(t *testing.T) {
 		}
 	}
 }
+
+func TestSelfChatStudyCardReplaysAndOpensFromDesktop(t *testing.T) {
+	block := "Intro\n```study-card\nCell division\nWhich process?\nMitosis | Growth\nMeiosis | Gamete formation\nRemember the division count.\n```"
+	var picture bytes.Buffer
+	if err := png.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 1080, 900))); err != nil {
+		t.Fatal(err)
+	}
+	model := &studyGenerator{fakeChatGenerator: fakeChatGenerator{result: map[string]any{"reply": block}}, data: picture.Bytes()}
+	archive := archiveFor(t)
+	handler := NewChatDomainHandler(model).WithArchive(archive)
+	event := whatsappTurn("Show a study card", "MSG1", true)
+	var card chat.Attachment
+	for _, replay := range []bool{false, true} {
+		response, err := handler.Handle(t.Context(), event, archiveStep)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if response["reply"] == block || (response["replayed"] == true) != replay {
+			t.Fatal("raw or unexpected replay", response["reply"])
+		}
+		images, _ := response["attachments"].([]chat.Attachment)
+		if len(images) != 1 {
+			t.Fatal("missing card")
+		}
+		card = images[0]
+	}
+	id := listed(t, archive)[0].ID
+	reader := NewConversationDomainHandler(archive).WithStudyCards(model)
+	read, err := ask(t, reader, core.SourceDesktop, "conversation.read", map[string]any{"conversation_id": id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := read["turns"].([]map[string]any)[0]
+	if view["study_card_title"] != "Cell division" || view["reply"] == block {
+		t.Fatal("card was not projected for Talk")
+	}
+	result, err := ask(t, reader, core.SourceDesktop, "conversation.study_card", map[string]any{"conversation_id": id, "seq": float64(1)})
+	if err != nil || result["png"] != card.DataB64 {
+		t.Fatal("desktop missed the archived PNG", err)
+	}
+}

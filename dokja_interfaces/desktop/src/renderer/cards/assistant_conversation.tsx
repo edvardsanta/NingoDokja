@@ -27,6 +27,7 @@ export type Turn = {
   origin?: ArchivedTurn["origin"];
   content: string;
   reply: string;
+  studyCardTitle?: string;
   state: ArchivedTurnState | "unknown";
   reason: string;
   // what the runtime reported answering, which may differ from what is selected now
@@ -87,9 +88,25 @@ function originNote(origin: NonNullable<Turn["origin"]>, t: Translate): string {
 
 const fromArchive = (turn: ArchivedTurn): Turn => ({
   sendId: turn.sendId, id: turn.id, seq: turn.seq, ...(turn.origin ? { origin: turn.origin } : {}), content: turn.content, reply: turn.reply, state: turn.state, reason: turn.reason,
+  studyCardTitle: turn.studyCardTitle,
   ...(turn.model ? { answeredBy: turn.provider ? `${turn.provider} / ${turn.model}` : turn.model } : {}),
   ...(turn.sources ? { sources: turn.sources } : {}),
 });
+
+function StudyCardImage({ transport, id, seq, title }: { transport: Transport; id: string; seq: number; title: string }) {
+  const [image, setImage] = useState("");
+  useEffect(() => {
+    let active = true;
+    setImage("");
+    void transport.request("conversation.study_card", { conversation_id: id, seq }).then((answer) => {
+      if (active && answer.ok && isRecord(answer.result) && typeof answer.result.image === "string") {
+        setImage(answer.result.image);
+      }
+    }).catch(() => { /* The readable reply stays visible if rendering fails. */ });
+    return () => { active = false; };
+  }, [transport, id, seq]);
+  return image ? <img src={image} alt={title} style={{ display: "block", maxWidth: "100%", height: "auto" }} /> : null;
+}
 
 // How often, and for how long, a reopened conversation looks again at a send still on its way: its
 // reply was being written for a screen that is gone, so nothing else will bring it here.
@@ -381,7 +398,7 @@ export function Transcript({ conversation, transport }: { conversation: Conversa
     {conversation.olderError && <Problem error={conversation.olderError}/>}
     <ol className="assistant-turns" aria-live="polite">{turns.flatMap((turn) => [
       <li key={`${turn.sendId}-user`} data-role="user"><strong>{t("assistant_you")}</strong><p>{turn.content}</p>{turn.origin && turn.origin !== "desktop" && <small className="assistant-by turn-origin">{originNote(turn.origin, t)}</small>}</li>,
-      ...(turn.state === "completed" ? [<li key={`${turn.sendId}-reply`} data-role="assistant"><strong>{t("assistant_name")}</strong><ReplyBody reply={turn.reply} kept={turn.sources} onOpen={setReading}/>{turn.answeredBy && <small className="assistant-by">{t("assistant_answered_by", { model: turn.answeredBy })}</small>}{turn.context && <ReplyContextLine context={turn.context}/>}{conversation.judgeable && conversation.id && turn.id && turn.seq !== undefined && <AnswerVerdictBar transport={transport} conversationId={conversation.id} turnId={turn.id} seq={turn.seq}/>}</li>] : []),
+      ...(turn.state === "completed" ? [<li key={`${turn.sendId}-reply`} data-role="assistant"><strong>{t("assistant_name")}</strong>{turn.studyCardTitle && turn.seq && <StudyCardImage transport={transport} id={conversation.id} seq={turn.seq} title={turn.studyCardTitle}/>}<ReplyBody reply={turn.reply} kept={turn.sources} onOpen={setReading}/>{turn.answeredBy && <small className="assistant-by">{t("assistant_answered_by", { model: turn.answeredBy })}</small>}{turn.context && <ReplyContextLine context={turn.context}/>}{conversation.judgeable && conversation.id && turn.id && turn.seq !== undefined && <AnswerVerdictBar transport={transport} conversationId={conversation.id} turnId={turn.id} seq={turn.seq}/>}</li>] : []),
       ...(turn !== latest && turn.state !== "completed" ? [<li key={`${turn.sendId}-none`} className="detail" data-role="assistant">{t("assistant_no_reply", { reason: reasonText(turn.reason, t) })}</li>] : []),
     ])}</ol>
     {reading?.id && <Drawer title={reading.title || t("assistant_source_untitled")} onClose={() => setReading(undefined)}>

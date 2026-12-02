@@ -25,6 +25,7 @@ export const ACTION_TYPES = [
   "conversation.start",
   "conversation.list",
   "conversation.read",
+  "conversation.study_card",
   // What this orchestrator does with conversations (stop, retry...), so Talk offers only what works.
   "conversation.capabilities",
   // Stopping a reply on its way is a change on a real press, like renaming.
