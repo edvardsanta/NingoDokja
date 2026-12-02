@@ -73,3 +73,39 @@ def test_study_card_renders_combinatorics_and_rejects_overflow(client):
     assert len(response.content) <= 256 << 10
     card["options"][0]["body"] = "W" * 150
     assert client.post("/math/study-card", json=card).status_code == 422
+
+
+@pytest.mark.parametrize("layout", ["comparison", "decision", "sequence", "solution"])
+def test_specialized_layouts(client, layout):
+    card = {
+        "layout": layout,
+        "title": "Study",
+        "question": "Which case?",
+        "options": [
+            {"heading": "Yes", "body": "First"},
+            {"heading": "No", "body": "Second"},
+        ],
+        "takeaway": "Remember the conditions.",
+    }
+    if layout == "comparison":
+        card["columns"] = ["A", "B"]
+        for row in card["options"]:
+            row["other"] = "Other value"
+    elif layout == "decision":
+        card["options"] += [
+            {"heading": "Yes > Yes", "body": "All"},
+            {"heading": "Yes > No", "body": "Some"},
+        ]
+    elif layout == "solution":
+        card["options"][1]["latex"] = r"d = v t"
+    response = client.post("/math/study-card", json=card)
+    assert response.status_code == 200
+    width, height = png_size(response.content)
+    assert width == 1080 and 0 < height <= 2400
+    assert len(response.content) <= 256 << 10
+    if layout == "comparison":
+        card["columns"].pop()
+        assert client.post("/math/study-card", json=card).status_code == 422
+    if layout == "decision":
+        card["options"].pop()
+        assert client.post("/math/study-card", json=card).status_code == 422

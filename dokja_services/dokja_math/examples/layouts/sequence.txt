@@ -1,0 +1,9 @@
+```study-card sequence
+As fases da mitose
+Como os cromossomos duplicados chegam aos dois núcleos?
+Prófase | Os cromossomos se condensam e o fuso começa a se formar.
+Metáfase | Os cromossomos ficam alinhados no centro da célula.
+Anáfase | As cromátides-irmãs se separam e seguem para polos opostos.
+Telófase | Formam-se dois núcleos e os cromossomos se descondensam.
+A duplicação do DNA acontece antes da mitose, durante a intérfase.
+```

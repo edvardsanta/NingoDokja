@@ -1,0 +1,9 @@
+```study-card decision
+Qual contagem usar?
+Trocar a ordem muda o resultado?
+Sim | Todos os elementos serão usados?
+Não | Combinação: escolha um grupo. Trocar a ordem dos nomes dá o mesmo grupo.
+Sim > Sim | Permutação: organize todos em uma fila.
+Sim > Não | Arranjo: escolha alguns para posições diferentes, como os lugares de um pódio.
+Considere elementos distintos e escolhas sem repetição.
+```

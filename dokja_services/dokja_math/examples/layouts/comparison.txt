@@ -1,0 +1,9 @@
+```study-card comparison
+Mitose e meiose
+O que muda quando uma célula diploide se divide?
+Mitose | Meiose
+Divisões | Uma divisão celular. | Duas divisões sucessivas.
+Resultado | Duas células com o mesmo número de cromossomos da célula inicial. | Quatro núcleos haploides, com metade do número inicial de cromossomos.
+Função | Crescimento e renovação da pele. | Formação de gametas em animais.
+Compare a quantidade de cromossomos por núcleo, e não o total de DNA nas células.
+```

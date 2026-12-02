@@ -1,0 +1,9 @@
+```study-card solution
+Distância em movimento uniforme
+Um ciclista mantém 6 m/s por 8 s. Que distância percorre?
+Dados | A velocidade é constante durante o intervalo. | v=6\,\mathrm{m/s},\quad t=8\,\mathrm{s}
+Fórmula | Multiplique a velocidade pelo tempo. | d=v\,t
+Substituição | Os segundos se cancelam e restam metros. | d=(6\,\mathrm{m/s})(8\,\mathrm{s})
+Resultado | O ciclista percorre 48 metros. | d=48\,\mathrm{m}
+Verificação: em cada um dos oito segundos ele percorre seis metros.
+```

@@ -46,3 +46,12 @@ contains the explanations and formulas.
 two to four `options` (each with `heading`, `body` and optional `latex`),
 and `takeaway`. The result is a 1080-pixel-wide PNG of at most 256 KiB.
 The orchestrator uses its existing `DOKJA_MATH_ENDPOINT` setting.
+
+A model can select a layout on the opening fence, for example
+`study-card sequence`. Comparison adds two column names after the
+question and gives a value for each subject on every criterion row. Decision
+uses two labeled branches and can split either branch once more by writing
+a path such as `Yes > No`. Sequence numbers the stages and connects them in
+order. Solution aligns each worked step with its explanation and optional
+formula. The original summary format and saved cards remain supported.
+The [layout examples](examples/layouts) pair each complete input with its PNG.
