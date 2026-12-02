@@ -350,7 +350,7 @@ func main() {
 		handlers.NewMemeDomainHandler(memeClient).WithHashtagWorkflow(hashtagWorkflow).WithHashtagExperience(hashtagExperience).
 			WithTagEvaluation(handlers.NewHashtagTask(hashtagWorkflow, memoryClient, memoryEnabled), hashtagExperience),
 		handlers.NewMemoryDomainHandler(memoryClient),
-		handlers.NewConversationDomainHandler(archive).WithAnswerFeedback(memoryClient).WithFacts(facts).WithRunningSends(runningSends).WithRealtime(conversation.NewConversationContextEngine()).
+		handlers.NewConversationDomainHandler(archive).WithStudyCards(clients.NewChatProviderClient("")).WithAnswerFeedback(memoryClient).WithFacts(facts).WithRunningSends(runningSends).WithRealtime(conversation.NewConversationContextEngine()).
 			WithProfiles(ownerConfig.Owner.Profile.Name, ownerConfig.Owner.Accounts.Discord.UserID, ownerConfig.Ningo.People, chatSessions, profileBook, clients.NewChatProviderClient("")),
 		handlers.NewLoggingDomainHandler(core.DomainAutomation),
 		handlers.NewDataStudioHandler(dataStudioBaseDir, dataStudioPostgres),

@@ -69,6 +69,10 @@
       {
         "id": "price.search",
         "usage": "In Library › Prices, open a watched search's chart and store pages, or watch a new search."
+      },
+      {
+        "id": "math.study_card",
+        "usage": "Ask for a visual study summary in Talk."
       }
     ],
     "discord": [
@@ -274,7 +278,7 @@
       "description": "Generate a PNG for a requested study infographic.",
       "limits": [
         "For a requested visual summary, emit one fenced study-card block. Lines in order: title, guiding question, 2–4 lines of Heading | readable explanation and example | optional LaTeX, then a takeaway. Omit the last separator if there is no formula. Keep each field short; write in the user’s language.",
-        "For a single formula image, emit a fenced math block with lines latex: EXPRESSION and text: READABLE FORMULA."
+        "On WhatsApp only: For a single formula image, emit a fenced math block with lines latex: EXPRESSION and text: READABLE FORMULA."
       ]
     }
   }

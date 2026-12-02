@@ -91,7 +91,20 @@ func (h *ChatDomainHandler) handleSelfChat(ctx context.Context, event core.Event
 	// The interface's own fields cannot pick a conversation, a send id or a retry.
 	locale, _ := event.Payload["locale"].(string)
 	event.Payload = map[string]any{"content": content, "locale": locale}
-	return h.answerArchived(ctx, event, workflow, archivedSend{
+	response, err := h.answerArchived(ctx, event, workflow, archivedSend{
 		scope: scope, conversationID: held.ID, sendID: selfChatSendID(event), origin: string(event.Source), admitted: unlock, quietPending: true,
 	})
+	if err != nil {
+		return nil, err
+	}
+	reply, _ := response["reply"].(string)
+	presentation := h.presentMath(ctx, event, reply)
+	response["reply"] = presentation.text
+	if len(presentation.attachments) > 0 {
+		response["attachments"] = presentation.attachments
+	}
+	if presentation.failed {
+		response["notice"] = "chat.math_render_failed"
+	}
+	return response, nil
 }

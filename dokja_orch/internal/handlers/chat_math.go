@@ -74,6 +74,11 @@ func (h *ChatDomainHandler) presentStudyCard(ctx context.Context, text string, c
 	if !ok {
 		return fallback
 	}
+	return renderStudyCard(ctx, renderer, text, card)
+}
+
+func renderStudyCard(ctx context.Context, renderer studyCardRenderer, text string, card chat.StudyCard) mathPresentation {
+	fallback := mathPresentation{text: text, failed: true}
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	data, err := renderer.RenderStudyCard(ctx, card)

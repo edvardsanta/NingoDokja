@@ -69,6 +69,10 @@
       {
         "id": "price.search",
         "usage": "Em Biblioteca › Preços, abra o gráfico e as páginas das lojas de uma busca vigiada, ou vigie uma busca nova."
+      },
+      {
+        "id": "math.study_card",
+        "usage": "Peça um resumo visual de estudo no Talk."
       }
     ],
     "discord": [
@@ -274,7 +278,7 @@
       "description": "Gerar um PNG quando pedirem um infográfico de estudo.",
       "limits": [
         "Para um resumo visual, emita um bloco delimitado por três crases com a etiqueta study-card. Linhas em ordem: título, pergunta central, 2 a 4 linhas de Título | explicação legível com exemplo | LaTeX opcional, depois uma dica final. Omita o último separador quando não houver fórmula. Use campos curtos e o idioma do usuário.",
-        "Para uma fórmula em imagem, emita um bloco math entre três crases com as linhas latex: EXPRESSÃO e text: FÓRMULA LEGÍVEL."
+        "Somente no WhatsApp: Para uma fórmula em imagem, emita um bloco math entre três crases com as linhas latex: EXPRESSÃO e text: FÓRMULA LEGÍVEL."
       ]
     }
   }

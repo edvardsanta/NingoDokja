@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	chat "read_books/dokja_domain/dokja_chat"
 	conversation "read_books/dokja_domain/dokja_conversation"
 	memorydomain "read_books/dokja_domain/dokja_memory"
 	"read_books/internal/core"
@@ -18,6 +19,7 @@ import (
 // from the payload, so only the owner's interfaces reach the archive. Sending a turn is the chat
 // handler's, which records it here.
 type ConversationDomainHandler struct {
+	cards    studyCardRenderer
 	archive  *conversation.Archive
 	realtime *conversation.ConversationContextEngine
 	facts    *conversation.Facts
@@ -28,6 +30,11 @@ type ConversationDomainHandler struct {
 
 func NewConversationDomainHandler(archive *conversation.Archive) *ConversationDomainHandler {
 	return &ConversationDomainHandler{archive: archive}
+}
+
+func (h *ConversationDomainHandler) WithStudyCards(renderer studyCardRenderer) *ConversationDomainHandler {
+	h.cards = renderer
+	return h
 }
 
 // WithFacts lets the owner's interfaces see and delete what known people asked to keep.
@@ -103,6 +110,30 @@ func (h *ConversationDomainHandler) Handle(ctx context.Context, event core.Event
 			views = append(views, turnView(t))
 		}
 		return map[string]any{"conversation": conversationView(c), "turns": views}, nil
+	case "conversation.study_card":
+		seq := payloadInt(payload, "seq")
+		if event.Source != core.SourceDesktop || seq < 1 {
+			return nil, conversation.ErrInvalid
+		}
+		turns, err := h.archive.Turns(ctx, scope, payloadString(payload, "conversation_id"), seq+1, 1)
+		if err != nil {
+			return nil, archiveError(err)
+		}
+		if len(turns) != 1 || turns[0].Seq != seq || turns[0].State != conversation.TurnCompleted {
+			return nil, conversation.ErrNotFound
+		}
+		_, card := chat.PlanStudyCard(turns[0].Reply)
+		if card == nil {
+			return nil, conversation.ErrNotFound
+		}
+		if h.cards == nil {
+			return nil, conversation.ErrUnavailable
+		}
+		presentation := renderStudyCard(ctx, h.cards, "", *card)
+		if presentation.failed {
+			return nil, conversation.ErrUnavailable
+		}
+		return map[string]any{"png": presentation.attachments[0].DataB64}, nil
 	case "conversation.rename":
 		c, err := h.archive.Rename(ctx, scope, payloadString(payload, "conversation_id"), payloadRevision(payload), payloadString(payload, "title"))
 		if err != nil {
@@ -241,6 +272,12 @@ func turnView(t conversation.Turn) map[string]any {
 		"state": string(t.State), "reason": t.Reason, "attempts": t.Attempts,
 		"provider": t.Provenance.ObservedProvider, "model": t.Provenance.ObservedModel,
 		"created_at": t.CreatedAt.Format(time.RFC3339Nano),
+	}
+	if t.State == conversation.TurnCompleted {
+		if text, card := chat.PlanStudyCard(t.Reply); card != nil {
+			view["study_card_title"] = card.Title
+			view["reply"] = strings.TrimSpace(text)
+		}
 	}
 	if t.Origin != "" {
 		view["origin"] = t.Origin
