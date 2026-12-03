@@ -113,7 +113,7 @@ def test_specialized_layouts(client, layout):
 
 
 def test_study_card_draws_fields_slightly_over_the_requested_length():
-    body = ("uma explicação um pouco longa " * 9)[:240]
+    body = ("uma explicação um pouco longa " * 11)[:300]
     card = StudyCard(
         title="Fases",
         question="Por que muda?",

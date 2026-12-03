@@ -15,7 +15,7 @@ Short = Annotated[
 ]
 # Above the length the model is asked for, so a slightly long field still draws.
 Detail = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=260)
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)
 ]
 
 
