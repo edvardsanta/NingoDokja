@@ -24,12 +24,12 @@ type mathPresentation struct {
 
 func (h *ChatDomainHandler) presentMath(ctx context.Context, event core.Event, reply string) mathPresentation {
 	presentation := mathPresentation{text: reply}
-	if event.Source == core.SourceWhatsApp {
-		if text, card := chat.PlanStudyCard(reply); card != nil {
-			return h.presentStudyCard(ctx, text, *card)
-		}
-	} else if event.Source != core.SourceDiscord {
+	if event.Source != core.SourceWhatsApp && event.Source != core.SourceDiscord {
 		return presentation
+	}
+	if text, card := chat.PlanStudyCard(reply); card != nil {
+		// The card is the reply's one image; other formulas stay readable text.
+		return h.presentStudyCard(ctx, chat.PlanMath(text).Text, *card)
 	}
 	plan := chat.PlanMath(reply)
 	presentation.text = plan.Text

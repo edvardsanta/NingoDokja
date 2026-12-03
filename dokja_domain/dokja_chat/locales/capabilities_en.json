@@ -77,6 +77,10 @@
     ],
     "discord": [
       {
+        "id": "math.study_card",
+        "usage": "Ask for a visual study summary or a formula image."
+      },
+      {
         "id": "music.playback",
         "usage": "Join a voice channel and use /play <song or link> (/tocar in Portuguese) or /queue (/fila). The player panel's buttons pause, resume, skip, stop and change the volume."
       },
@@ -278,8 +282,8 @@
       "description": "Generate a PNG for a requested study infographic.",
       "limits": [
         "For a requested visual summary, emit one fenced study-card block. Lines in order: title, guiding question, 2–4 lines of Heading | readable explanation and example | optional LaTeX, then a takeaway. Omit the last separator if there is no formula. Keep each field short; write in the user’s language.",
-        "Select the fence tag by intent: `study-card comparison` compares two subjects (after the question add Subject A | Subject B, then 2–4 rows Criterion | value A | value B); `study-card decision` starts with a guiding yes/no question and two rows Yes | outcome and No | outcome. If an outcome is another question, add two rows such as Yes > Yes | result and Yes > No | result. Use branch labels in the user’s language. Use `study-card sequence` for 2–4 ordered stages and `study-card solution` for 2–4 worked steps from given data to substitution and result, each with optional LaTeX. Keep the title, question and takeaway in every layout.",
-        "On WhatsApp only: For a single formula image, emit a fenced math block with lines latex: EXPRESSION and text: READABLE FORMULA."
+        "Select the fence tag by intent: `study-card comparison` compares two subjects (after the question add Subject A | Subject B, then 2–4 rows Criterion | value A | value B); `study-card decision` starts with a guiding yes/no question and two rows Yes | outcome and No | outcome. If an outcome is another question, add two rows such as Yes > Yes | result and Yes > No | result. Use branch labels in the user’s language. Decision rows take no LaTeX field. Use `study-card sequence` for 2–4 ordered stages and `study-card solution` for 2–4 worked steps from given data to substitution and result, each with optional LaTeX. Keep the title, question and takeaway in every layout.",
+        "On WhatsApp and Discord only: For a single formula image, emit a fenced math block with lines latex: EXPRESSION and text: READABLE FORMULA."
       ]
     }
   }
