@@ -38,9 +38,9 @@ python -m pytest tests/ -v
 
 WhatsApp and Discord chat can answer a request such as “Ningo, faz um resumo visual de
 análise combinatória com fórmulas e exemplos” with a study card. The chat
-domain recognizes one fenced `study-card` block from the model and keeps a
-readable caption. When the math service is unavailable the caption still
-contains the explanations and formulas.
+domain recognizes one fenced `study-card` block from the model. With the image,
+the message carries only the card title and any text outside the block. When the
+card cannot be drawn, the message contains the explanations and formulas.
 
 `POST /math/study-card` accepts a JSON object with `title`, `question`,
 two to four `options` (each with `heading`, `body` and optional `latex`),

@@ -29,7 +29,11 @@ func (h *ChatDomainHandler) presentMath(ctx context.Context, event core.Event, r
 	}
 	if text, card := chat.PlanStudyCard(reply); card != nil {
 		// The card is the reply's one image; other formulas stay readable text.
-		return h.presentStudyCard(ctx, chat.PlanMath(text).Text, *card)
+		presentation := h.presentStudyCard(ctx, chat.PlanMath(text).Text, *card)
+		if !presentation.failed {
+			presentation.text = chat.PlanMath(card.Brief).Text
+		}
+		return presentation
 	}
 	plan := chat.PlanMath(reply)
 	presentation.text = plan.Text

@@ -144,7 +144,12 @@ func TestWhatsAppStudyCardDeliveryAndFallback(t *testing.T) {
 		if len(g.card.Options) != 2 || g.card.Options[0].Latex != "n!" {
 			t.Fatal("lost study options")
 		}
-		if result["reply"] != "Counting\n\nDoes order matter?\n\nPermutation — Arrange all (n!)\n\nCombination — Pick a group\n\nCheck whether items repeat.\n" {
+		want := "Counting\n\nDoes order matter?\n\nPermutation — Arrange all (`n!`)\n\nCombination — Pick a group\n\nCheck whether items repeat.\n"
+		if valid {
+			// The image carries the explanations; the message only names it.
+			want = "Counting\n"
+		}
+		if result["reply"] != want {
 			t.Errorf("unexpected caption: %q", result["reply"])
 		}
 		images, _ := result["attachments"].([]chat.Attachment)
@@ -222,7 +227,7 @@ func TestStudyCardReachesDiscordAsPNG(t *testing.T) {
 	}
 	attachments, _ := result["attachments"].([]chat.Attachment)
 	reply, _ := result["reply"].(string)
-	if len(attachments) != 1 || attachments[0].Filename != "study-card.png" || strings.Contains(reply, "```") || !strings.Contains(reply, "n factorial") {
+	if len(attachments) != 1 || attachments[0].Filename != "study-card.png" || strings.Contains(reply, "```") || !strings.Contains(reply, "n factorial") || !strings.Contains(reply, "Title") || strings.Contains(reply, "first") {
 		t.Fatalf("Discord lost the study card: %q", reply)
 	}
 }

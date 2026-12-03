@@ -1511,6 +1511,8 @@ their tools disabled. The orchestrator applies Chat domain presentation policy
 and sends at most three images per reply, each limited to 256 KiB, with readable
 text retained on rendering failures. Unsupported LaTeX commands use the text
 fallback; this is a math subset, not a full TeX document compiler.
+When `DOKJA_MATH_ENDPOINT` is set, the orchestrator asks the math service first
+and uses this socket route only if that service is absent or failing.
 
 Rebuild/restart the host runtime controller, orchestrator and Discord adapter
 together to enable formula images. An older runtime returns no image and the
