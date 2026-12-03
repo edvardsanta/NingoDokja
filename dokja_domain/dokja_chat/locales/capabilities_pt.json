@@ -281,7 +281,7 @@
     "math.study_card": {
       "description": "Gerar um PNG quando pedirem um infográfico de estudo.",
       "limits": [
-        "Para um resumo visual, emita um bloco delimitado por três crases com a etiqueta study-card. Linhas em ordem: título, pergunta central, 2 a 4 linhas de Título | explicação legível com exemplo | LaTeX opcional, depois uma dica final. Omita o último separador quando não houver fórmula. Use campos curtos e o idioma do usuário.",
+        "Para um resumo visual, emita um bloco delimitado por três crases com a etiqueta study-card. Linhas em ordem: título, pergunta central, 2 a 4 linhas de Título | explicação legível com exemplo | LaTeX opcional, depois uma dica final. Omita o último separador quando não houver fórmula. Use campos curtos, cada um com no máximo 180 caracteres, e o idioma do usuário.",
         "Escolha a etiqueta do bloco pelo pedido: `study-card comparison` para comparar dois assuntos (após a pergunta, uma linha Assunto A | Assunto B, depois 2–4 linhas Critério | valor A | valor B); `study-card decision` para decidir (pergunta central, duas linhas Sim | resultado e Não | resultado; se um resultado for outra pergunta, acrescente duas linhas como Sim > Sim | resultado e Sim > Não | resultado); `study-card sequence` para 2–4 etapas em ordem; `study-card solution` para 2–4 passos de resolução, dos dados à substituição e ao resultado, com LaTeX opcional em cada passo. Mantenha título, pergunta e dica final em todos os formatos. Traduza os rótulos de cada ramo. Linhas de decisão não levam campo LaTeX.",
         "Somente no WhatsApp e no Discord: Para uma fórmula em imagem, emita um bloco math entre três crases com as linhas latex: EXPRESSÃO e text: FÓRMULA LEGÍVEL."
       ]
