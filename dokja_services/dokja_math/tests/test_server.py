@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from math_render import MathRenderError, png_size, render_math
 from server import create_app
+from study_card import StudyCard, render_study_card
 
 
 @pytest.fixture()
@@ -109,3 +110,15 @@ def test_specialized_layouts(client, layout):
     if layout == "decision":
         card["options"].pop()
         assert client.post("/math/study-card", json=card).status_code == 422
+
+
+def test_study_card_draws_fields_slightly_over_the_requested_length():
+    body = ("uma explicação um pouco longa " * 11)[:300]
+    card = StudyCard(
+        title="Fases",
+        question="Por que muda?",
+        options=[{"heading": f"Fase {n}", "body": body} for n in range(4)],
+        takeaway=body,
+        layout="sequence",
+    )
+    assert render_study_card(card).startswith(b"\x89PNG")

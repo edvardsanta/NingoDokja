@@ -13,6 +13,7 @@ import (
 )
 
 func TestMathClientUsesThePrivateSocket(t *testing.T) {
+	t.Setenv("DOKJA_MATH_ENDPOINT", "")
 	path := filepath.Join(t.TempDir(), "inference.sock")
 	listener, err := net.Listen("unix", path)
 	if err != nil {
@@ -34,6 +35,21 @@ func TestMathClientUsesThePrivateSocket(t *testing.T) {
 	data, err := NewChatProviderClient(path).RenderMath(t.Context(), `\frac{x}{2}`)
 	if err != nil || string(data) != "image bytes" {
 		t.Fatalf("render result: data=%q err=%v", data, err)
+	}
+}
+
+func TestMathClientPrefersTheConfiguredMathService(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/math/render" {
+			t.Error("wrong rendering route")
+		}
+		json.NewEncoder(w).Encode(map[string]any{"data_b64": []byte("service image"), "content_type": "image/png"})
+	}))
+	defer server.Close()
+	t.Setenv("DOKJA_MATH_ENDPOINT", server.URL)
+	data, err := NewChatProviderClient(filepath.Join(t.TempDir(), "absent.sock")).RenderMath(t.Context(), `\binom{n}{p}`)
+	if err != nil || string(data) != "service image" {
+		t.Fatalf("data=%q err=%v", data, err)
 	}
 }
 
