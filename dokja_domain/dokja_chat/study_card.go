@@ -13,6 +13,8 @@ type StudyCard struct {
 	Question string        `json:"question"`
 	Options  []StudyOption `json:"options"`
 	Takeaway string        `json:"takeaway"`
+	// Brief replaces the readable caption once the image exists: it repeats none of it.
+	Brief string `json:"-"`
 }
 
 type StudyOption struct {
@@ -79,7 +81,8 @@ func PlanStudyCard(reply string) (string, *StudyCard) {
 			detail = option.Heading + " — " + card.Columns[0] + ": " + option.Body + " / " + card.Columns[1] + ": " + option.Other
 		} else if len(fields) == 3 {
 			latex := strings.TrimSpace(fields[2])
-			detail += " (" + latex + ")"
+			// Code formatting keeps interfaces from reading LaTeX as markup.
+			detail += " (`" + strings.ReplaceAll(latex, "`", "'") + "`)"
 			// The renderer draws no formulas on decision branches; the caption keeps them.
 			if layout != "decision" {
 				option.Latex = latex
@@ -89,5 +92,6 @@ func PlanStudyCard(reply string) (string, *StudyCard) {
 		fallback = append(fallback, detail)
 	}
 	fallback = append(fallback, card.Takeaway)
+	card.Brief = reply[:m[0]] + card.Title + "\n" + reply[m[1]:]
 	return reply[:m[0]] + strings.Join(fallback, "\n\n") + "\n" + reply[m[1]:], card
 }

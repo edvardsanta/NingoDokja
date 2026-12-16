@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -84,11 +85,20 @@ func (c *ChatProviderClient) GenerateJSONWithBinding(ctx context.Context, provid
 	})
 }
 
+// RenderMath asks the math service when one is configured. The runtime behind the socket may run
+// without it and only knows a smaller subset, so it is the fallback.
 func (c *ChatProviderClient) RenderMath(ctx context.Context, expression string) ([]byte, error) {
+	if data, err := renderServiceMath(ctx, expression); err == nil {
+		return data, nil
+	}
 	result, err := c.call(ctx, http.MethodPost, "/math/render", map[string]string{"expression": expression})
 	if err != nil {
 		return nil, err
 	}
+	return decodeMathImage(result)
+}
+
+func decodeMathImage(result map[string]any) ([]byte, error) {
 	encoded, _ := result["data_b64"].(string)
 	contentType, _ := result["content_type"].(string)
 	if contentType != "image/png" || len(encoded) > 350000 {
@@ -167,4 +177,33 @@ func (c *ChatProviderClient) Health(ctx context.Context) error {
 // generation or billing caps. Runtime reports counts or withholds the reply.
 func (c *ChatProviderClient) GenerateMeasuredMessages(ctx context.Context, messages []map[string]string, budget map[string]int64) (map[string]any, error) {
 	return c.call(ctx, "POST", "/chat/measured", map[string]any{"messages": messages, "budget": budget})
+}
+
+func renderServiceMath(ctx context.Context, expression string) ([]byte, error) {
+	endpoint := strings.TrimRight(os.Getenv("DOKJA_MATH_ENDPOINT"), "/")
+	if endpoint == "" {
+		return nil, fmt.Errorf("math service unavailable")
+	}
+	body, err := json.Marshal(map[string]string{"expression": expression})
+	if err != nil {
+		return nil, err
+	}
+	// Shorter than the caller's deadline, so the fallback still has time to answer.
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint+"/math/render", bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer response.Body.Close()
+	var result map[string]any
+	if response.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(response.Body, 524288)).Decode(&result) != nil {
+		return nil, fmt.Errorf("math service could not render formula")
+	}
+	return decodeMathImage(result)
 }

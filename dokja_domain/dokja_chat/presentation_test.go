@@ -59,7 +59,7 @@ func TestStudyLayoutsKeepTheirMeaningInText(t *testing.T) {
 		{"comparison", "Mitosis | Meiosis\nDivisions | One | Two\nRole | Growth | Reproduction", "Divisions — Mitosis: One / Meiosis: Two"},
 		{"decision", "Yes | All items?\nNo | Group\nYes > Yes | Permutation\nYes > No | Arrangement", "Yes > No — Arrangement"},
 		{"sequence", "Prophase | Condensation\nMetaphase | Alignment", "Metaphase — Alignment"},
-		{"solution", "Given | Speed\nResult | Distance | d=vt", "Result — Distance (d=vt)"},
+		{"solution", "Given | Speed\nResult | Distance | d=vt", "Result — Distance (`d=vt`)"},
 	} {
 		input := "```study-card " + tc.layout + "\nTitle\nQuestion\n" + tc.rows + "\nTakeaway\n```"
 		caption, card := PlanStudyCard(input)

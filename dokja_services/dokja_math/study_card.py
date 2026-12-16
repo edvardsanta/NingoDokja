@@ -13,8 +13,9 @@ from math_render import MAX_PNG_BYTES, MathRenderError, render_math
 Short = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
 ]
+# Above the length the model is asked for, so a slightly long field still draws.
 Detail = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=180)
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)
 ]
 
 
